@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="card auth-card fade-up" style="padding:40px;">
+      <div class="auth-logo">
+        <div class="logo-wrap">
+          <div class="logo-icon" style="width:44px;height:44px;font-size:1.1rem;" id="logo-icon"></div>
+          <span style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;">
+            Connec<span class="text-gradient">T</span>
+          </span>
+        </div>
+        <h2>Welcome back</h2>
+        <p>Sign in to your account</p>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-icon-wrap">
+            <span class="icon" id="mail-icon"></span>
+            <input type="email" class="form-input" id="email" placeholder="you@university.edu" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-icon-wrap">
+            <span class="icon" id="lock-icon"></span>
+            <input type="password" class="form-input" id="password" placeholder="••••••••" required />
+            <button type="button" class="icon-right" id="toggle-pw"></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;margin-top:8px;" id="submit-btn">
+          Sign In
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Don't have an account? <a href="signup.html">Sign up</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('logo-icon').innerHTML = ICONS.users;
+    document.getElementById('mail-icon').innerHTML = ICONS.mail;
+    document.getElementById('lock-icon').innerHTML = ICONS.lock;
+
+    let showPw = false;
+    const pwInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('toggle-pw');
+    toggleBtn.innerHTML = ICONS.eye;
+    toggleBtn.addEventListener('click', () => {
+      showPw = !showPw;
+      pwInput.type = showPw ? 'text' : 'password';
+      toggleBtn.innerHTML = showPw ? ICONS.eyeOff : ICONS.eye;
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+
+      // Simulate auth (mock)
+      await new Promise(r => setTimeout(r, 900));
+
+      // Check if user exists in mock db, or create session
+      const existingUser = DB.get('registered_user');
+      if (existingUser && existingUser.email === email) {
+        if (existingUser.password !== password) {
+          showToast('Login failed', 'Incorrect password.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          return;
+        }
+        localStorage.setItem('ct_user', JSON.stringify(existingUser));
+        showToast('Welcome back! 👋', 'Redirecting...');
+        
+        const destination = existingUser.profile_completed ? 'dashboard.html' : 'onboarding.html';
+        setTimeout(() => window.location.href = destination, 1200);
+      } else {
+        // Demo: allow any login
+        const demoUser = { id: 'self', email, name: email.split('@')[0], trust_score: 72 };
+        localStorage.setItem('ct_user', JSON.stringify(demoUser));
+        showToast('Welcome! 🎉', 'Redirecting to dashboard…');
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      }
+    });
+  </script>
+</body>
+</html>

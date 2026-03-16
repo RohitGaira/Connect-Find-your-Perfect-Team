@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discover Teams — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page">
+    <div class="page-content">
+      <div class="container">
+
+        <!-- Welcome Dashboard -->
+        <div class="fade-up" style="margin-bottom: 40px;">
+          <h1 style="font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 6px;">Welcome back, <span class="text-gradient" id="dash-user-name">Loading...</span> 👋</h1>
+          <p style="color: var(--text-muted); margin-bottom: 24px;">Here is what is happening with your projects today.</p>
+          <!-- Widgets moved to navbar -->
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin: 40px 0;" class="fade-up delay-1" />
+
+        <!-- Header -->
+        <div class="section-header fade-up delay-1">
+          <h2>Discover <span class="text-gradient">Teams</span></h2>
+          <p>Find your perfect match based on skills and goals</p>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="fade-up delay-1" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+          <div class="search-bar" style="flex:1;min-width:220px;">
+            <span class="icon" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;" id="search-icon"></span>
+            <input type="text" class="form-input" id="search-input" placeholder="Search teams, skills, projects…" style="padding-left:48px;" />
+          </div>
+          <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="hackathon">Hackathons</button>
+            <button class="filter-btn" data-filter="pbl">PBL</button>
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div id="team-grid" class="team-grid"></div>
+        <div id="team-loading" class="loading-center"><div class="spinner"></div></div>
+        <div id="team-empty" class="empty-state" style="display:none;">
+          <div class="empty-icon">👥</div>
+          <p>No teams found. Create a team to get started!</p>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('dashboard');
+    document.getElementById('footer-root').innerHTML = renderFooter();
+    document.getElementById('search-icon').innerHTML = ICONS.search;
+
+    const skillIconMap = {
+      React: ICONS.code, Python: ICONS.code, 'UI/UX': ICONS.palette,
+      MongoDB: ICONS.database, 'Node.js': ICONS.code, ML: ICONS.brain,
+      Java: ICONS.code, Figma: ICONS.palette, PostgreSQL: ICONS.database,
+      TypeScript: ICONS.code, Brain: ICONS.brain,
+    };
+
+    let allTeams = [];
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function renderTeam(team, delay = 0) {
+      const skills = (team.skills_needed || []).map(s => `
+        <span class="skill-tag">
+          <span style="width:12px;height:12px;display:inline-flex;">${skillIconMap[s] || ICONS.code}</span>
+          ${s}
+        </span>`).join('');
+
+      return `
+        <div class="card team-card fade-up" style="padding:24px;animation-delay:${delay}s;" data-team-id="${team.id}">
+          <div>
+            <h3 style="font-family:var(--font-display);margin-bottom:4px;">${team.name}</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);">${team.project}</p>
+          </div>
+          <div class="team-meta">
+            <span>${ICONS.users} ${team.member_count}/${team.max_members || 5}</span>
+            <span style="color:var(--accent);">${ICONS.star} Trust: ${team.trust_score || 50}</span>
+          </div>
+          <div>
+            <p style="font-size:0.72rem;color:var(--text-muted);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Skills Needed</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${skills}</div>
+          </div>
+          <button class="btn btn-primary w-full join-btn" onclick="handleJoin('${team.id}', '${team.name}')">
+            Request to Join
+          </button>
+        </div>`;
+    }
+
+    function renderTeams() {
+      const grid = document.getElementById('team-grid');
+      const empty = document.getElementById('team-empty');
+      const q = searchQuery.toLowerCase();
+
+      const filtered = allTeams.filter(t => {
+        const matchSearch = !q ||
+          t.name.toLowerCase().includes(q) ||
+          t.project.toLowerCase().includes(q) ||
+          (t.skills_needed || []).some(s => s.toLowerCase().includes(q));
+        const matchFilter =
+          currentFilter === 'all' ||
+          (currentFilter === 'hackathon' && t.project.toLowerCase().includes('hackathon')) ||
+          (currentFilter === 'pbl' && t.project.toLowerCase().includes('pbl'));
+        return matchSearch && matchFilter;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+        grid.innerHTML = filtered.map((t, i) => renderTeam(t, i * 0.05)).join('');
+      }
+    }
+
+    function handleJoin(teamId, teamName) {
+      const user = localStorage.getItem('ct_user');
+      if (!user) {
+        showToast('Login required', 'Please sign in to join a team.', 'error');
+        setTimeout(() => window.location.href = '../pages/login.html', 1200);
+        return;
+      }
+      const requests = DB.get('join_requests') || [];
+      const already = requests.find(r => r.team_id === teamId);
+      if (already) {
+        showToast('Already requested', "You've already sent a request to this team.");
+        return;
+      }
+      DB.push('join_requests', { team_id: teamId, user_id: 'self', created_at: new Date().toISOString() });
+      showToast('Request sent! 🎉', `${teamName} leader will review your request.`);
+    }
+
+    // Init
+    setTimeout(() => {
+      const dbUser = DB.get('user') || JSON.parse(localStorage.getItem('ct_user') || '{}');
+      document.getElementById('dash-user-name').textContent = dbUser.name || 'User';
+
+      allTeams = DB.get('teams') || [];
+      document.getElementById('team-loading').style.display = 'none';
+      renderTeams();
+    }, 500);
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderTeams();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderTeams();
+      });
+    });
+  </script>
+</body>
+</html>

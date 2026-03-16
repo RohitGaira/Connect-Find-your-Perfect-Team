@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <div class="messages-page">
+    <div class="messages-body">
+
+      <!-- Sidebar -->
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <h2>Messages</h2>
+          <div class="input-icon-wrap">
+            <span class="icon" id="search-icon"></span>
+            <input type="text" class="form-input" id="search-conv" placeholder="Search conversations…" style="padding-left:40px;font-size:0.85rem;" />
+          </div>
+        </div>
+        <div class="conv-list" id="conv-list">
+          <div class="loading-center" style="padding:40px 0;"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- Chat Area -->
+      <div class="chat-area" id="chat-area">
+        <div class="chat-empty" id="chat-empty">
+          <div style="text-align:center;">
+            <div style="font-size:2rem;margin-bottom:12px;">💬</div>
+            <p>Select a conversation to start messaging</p>
+          </div>
+        </div>
+
+        <div id="active-chat" style="display:none;flex:1;flex-direction:column;">
+          <!-- Chat header -->
+          <div class="chat-header">
+            <button id="back-btn" style="background:none;border:none;color:var(--text-muted);cursor:pointer;display:none;margin-right:4px;" onclick="showSidebar()"></button>
+            <div class="avatar avatar-md" id="chat-avatar"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;font-size:0.95rem;" id="chat-name"></div>
+              <div style="font-size:0.75rem;color:var(--text-muted);" id="chat-sub"></div>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div class="chat-messages" id="messages-list"></div>
+
+          <!-- Input -->
+          <div class="chat-input-bar">
+            <textarea id="msg-input" placeholder="Type a message…" rows="1"></textarea>
+            <button class="send-btn" id="send-btn" disabled></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('messages');
+    document.getElementById('search-icon').innerHTML = ICONS.search;
+    document.getElementById('send-btn').innerHTML = ICONS.send;
+    document.getElementById('back-btn').innerHTML = ICONS.arrowLeft;
+
+    const user = JSON.parse(localStorage.getItem('ct_user') || 'null');
+    const conversations = DB.get('conversations') || [];
+    const allMessages = DB.get('messages') || {};
+    let selectedConvId = null;
+
+    function renderConvList(filter = '') {
+      const list = document.getElementById('conv-list');
+      const filtered = conversations.filter(c =>
+        c.name.toLowerCase().includes(filter.toLowerCase())
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state" style="padding:32px 16px;font-size:0.85rem;">No conversations yet. Join a team to start messaging!</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => `
+        <div class="conv-item ${selectedConvId === c.id ? 'active' : ''}" onclick="selectConv('${c.id}')">
+          <div class="avatar avatar-sm" style="${c.is_group ? '' : 'background:var(--bg-glass);border:1px solid var(--border);color:var(--text);'}">
+            ${getInitials(c.name)}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="conv-name">${c.name}</div>
+            <div class="conv-sub">${c.is_group ? 'Group chat' : 'Direct message'}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    function selectConv(id) {
+      selectedConvId = id;
+      renderConvList(document.getElementById('search-conv').value);
+
+      const conv = conversations.find(c => c.id === id);
+      if (!conv) return;
+
+      // Show active chat
+      document.getElementById('chat-empty').style.display = 'none';
+      const activeChat = document.getElementById('active-chat');
+      activeChat.style.display = 'flex';
+      activeChat.style.flexDirection = 'column';
+      activeChat.style.flex = '1';
+
+      // Set header
+      const avatar = document.getElementById('chat-avatar');
+      avatar.textContent = getInitials(conv.name);
+      if (!conv.is_group) {
+        avatar.style.background = 'var(--bg-glass)';
+        avatar.style.border = '1px solid var(--border)';
+        avatar.style.color = 'var(--text)';
+      }
+      document.getElementById('chat-name').textContent = conv.name;
+      document.getElementById('chat-sub').textContent = conv.is_group ? 'Group chat' : 'Direct message';
+
+      renderMessages(id, conv);
+
+      // Mobile: hide sidebar
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.remove('show');
+        document.getElementById('back-btn').style.display = 'flex';
+      }
+    }
+
+    function renderMessages(convId, conv) {
+      const msgs = allMessages[convId] || [];
+      const list = document.getElementById('messages-list');
+      const userId = user?.id || 'self';
+
+      list.innerHTML = msgs.map(m => {
+        const isMe = m.sender_id === userId || m.sender_id === 'self';
+        return `
+          <div class="msg-wrap ${isMe ? 'me' : ''}">
+            ${!isMe ? `<div class="avatar avatar-sm" style="background:var(--bg-glass);border:1px solid var(--border);color:var(--text);font-size:0.7rem;">${getInitials(m.sender_name)}</div>` : ''}
+            <div>
+              <div class="msg-bubble ${isMe ? 'me' : 'them'}">
+                ${!isMe && conv.is_group ? `<div class="msg-sender">${m.sender_name}</div>` : ''}
+                <div>${m.content}</div>
+                <div class="msg-time">${new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function showSidebar() {
+      document.getElementById('sidebar').classList.add('show');
+    }
+
+    // Send message
+    const msgInput = document.getElementById('msg-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    msgInput.addEventListener('input', () => {
+      sendBtn.disabled = !msgInput.value.trim();
+      msgInput.style.height = 'auto';
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+    });
+
+    msgInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+
+    function sendMessage() {
+      const content = msgInput.value.trim();
+      if (!content || !selectedConvId) return;
+
+      const newMsg = {
+        id: 'm_' + Date.now(),
+        content,
+        sender_id: 'self',
+        sender_name: user?.name || 'You',
+        created_at: new Date().toISOString(),
+      };
+
+      if (!allMessages[selectedConvId]) allMessages[selectedConvId] = [];
+      allMessages[selectedConvId].push(newMsg);
+      DB.set('messages', allMessages);
+
+      const conv = conversations.find(c => c.id === selectedConvId);
+      renderMessages(selectedConvId, conv);
+      msgInput.value = '';
+      msgInput.style.height = 'auto';
+      sendBtn.disabled = true;
+    }
+
+    // Search
+    document.getElementById('search-conv').addEventListener('input', e => {
+      renderConvList(e.target.value);
+    });
+
+    // Init
+    setTimeout(() => renderConvList(), 400);
+  </script>
+</body>
+</html>

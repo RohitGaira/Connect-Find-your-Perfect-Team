@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="card auth-card fade-up" style="padding:40px;">
+      <div class="auth-logo">
+        <div class="logo-wrap">
+          <div class="logo-icon" style="width:44px;height:44px;font-size:1.1rem;" id="logo-icon"></div>
+          <span style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;">
+            Connec<span class="text-gradient">T</span>
+          </span>
+        </div>
+        <h2>Create your account</h2>
+        <p>Join ConnecT and find your team</p>
+      </div>
+
+      <form id="signup-form">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-icon-wrap">
+            <span class="icon" id="user-icon"></span>
+            <input type="text" class="form-input" id="fullname" placeholder="Rohit Bisht" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-icon-wrap">
+            <span class="icon" id="mail-icon"></span>
+            <input type="email" class="form-input" id="email" placeholder="you@university.edu" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-icon-wrap">
+            <span class="icon" id="lock-icon"></span>
+            <input type="password" class="form-input" id="password" placeholder="••••••••" minlength="6" required />
+            <button type="button" class="icon-right" id="toggle-pw"></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;margin-top:8px;" id="submit-btn">
+          Create Account
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account? <a href="login.html">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('logo-icon').innerHTML = ICONS.users;
+    document.getElementById('mail-icon').innerHTML = ICONS.mail;
+    document.getElementById('lock-icon').innerHTML = ICONS.lock;
+    document.getElementById('user-icon').innerHTML = ICONS.user;
+
+    let showPw = false;
+    const pwInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('toggle-pw');
+    toggleBtn.innerHTML = ICONS.eye;
+    toggleBtn.addEventListener('click', () => {
+      showPw = !showPw;
+      pwInput.type = showPw ? 'text' : 'password';
+      toggleBtn.innerHTML = showPw ? ICONS.eyeOff : ICONS.eye;
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const fullName = document.getElementById('fullname').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account…';
+
+      await new Promise(r => setTimeout(r, 1000));
+
+      const newUser = {
+        id: 'self',
+        email,
+        password,
+        name: fullName,
+        trust_score: 50,
+        bio: '',
+        github_connected: false,
+      };
+
+      DB.set('registered_user', newUser);
+      showToast('Account created! 🎉', 'Continuing to Profile Setup...');
+      setTimeout(() => window.location.href = 'onboarding.html', 1200);
+    });
+  </script>
+</body>
+</html>

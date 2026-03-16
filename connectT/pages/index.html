@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnecT — Find Your Perfect Team</title>
+  <title>ConnecT — Find Your Perfect Team</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    /* Ambient Glow */
+    .mouse-glow {
+      position: fixed;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 92, 252, 0.4), transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, background 0.3s;
+      z-index: 9999;
+      mix-blend-mode: screen;
+      filter: blur(20px);
+    }
+    .mouse-glow.active {
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.4), transparent 70%);
+      filter: blur(30px);
+    }
+
+    /* Floating Orbs */
+    .floating-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.5;
+      animation: float 10s infinite ease-in-out alternate;
+    }
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: rgba(124, 92, 252, 0.3);
+      top: 10%;
+      left: 10%;
+    }
+    .orb-2 {
+      width: 250px;
+      height: 250px;
+      background: rgba(34, 211, 160, 0.2);
+      bottom: 20%;
+      right: 15%;
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 200px;
+      height: 200px;
+      background: rgba(245, 166, 35, 0.2);
+      top: 50%;
+      left: 70%;
+      animation-duration: 15s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -50px) scale(1.1); }
+    }
+
+    /* 3D Tilt Cards */
+    .feature-card {
+      transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .feature-card:hover {
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(124, 92, 252, 0.2);
+    }
+    .feature-card > * {
+      transform: translateZ(30px);
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="container">
+      <div class="fade-up">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:var(--primary-dim);border:1px solid rgba(124,92,252,0.3);border-radius:99px;padding:6px 16px;font-size:0.8rem;font-weight:600;color:var(--primary);margin-bottom:24px;">
+          ✦ Built for BTech students
+        </div>
+        <h1>Find Your <span class="text-gradient">Dream Team</span><br>Build Something Epic</h1>
+        <p>ConnecT matches you with the right teammates based on skills, trust scores, and shared goals — for hackathons, PBLs, and beyond.</p>
+        <div class="hero-actions">
+          <a href="signup.html" class="btn btn-primary btn-lg interactive-element">Get Started Free →</a>
+          <a href="dashboard.html" class="btn btn-ghost btn-lg interactive-element">Browse Teams</a>
+        </div>
+      </div>
+
+      <div class="hero-stats fade-up delay-3">
+        <div class="hero-stat">
+          <div class="num text-gradient">500+</div>
+          <div class="label">Students Connected</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num text-gradient">120+</div>
+          <div class="label">Teams Formed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num text-gradient">95%</div>
+          <div class="label">Satisfaction Rate</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num text-gradient">40+</div>
+          <div class="label">Hackathons Won</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Floating Background Orbs -->
+    <div class="floating-orb orb-1"></div>
+    <div class="floating-orb orb-2"></div>
+    <div class="floating-orb orb-3"></div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="container">
+      <div class="section-header text-center fade-up">
+        <h2>Everything you need to <span class="text-gradient">build great teams</span></h2>
+        <p>From skill matching to peer reviews, we've got the whole workflow covered.</p>
+      </div>
+      <div class="features-grid">
+        <div class="card feature-card fade-up delay-1">
+          <div class="feature-icon">🎯</div>
+          <h3>Smart Skill Matching</h3>
+          <p>Our algorithm connects you with teammates whose skills complement yours — no more mismatched teams.</p>
+        </div>
+        <div class="card feature-card fade-up delay-2">
+          <div class="feature-icon">⭐</div>
+          <h3>Trust Score System</h3>
+          <p>Earn trust through peer reviews and consistent contributions. Your score follows you across projects.</p>
+        </div>
+        <div class="card feature-card fade-up delay-3">
+          <div class="feature-icon">💬</div>
+          <h3>Built-in Messaging</h3>
+          <p>Chat with your team in real-time — group chats, direct messages, all in one place.</p>
+        </div>
+        <div class="card feature-card fade-up delay-1">
+          <div class="feature-icon">🔍</div>
+          <h3>Team Discovery</h3>
+          <p>Browse open teams by skill needs, project type, or hackathon. Find your fit instantly.</p>
+        </div>
+        <div class="card feature-card fade-up delay-2">
+          <div class="feature-icon">📊</div>
+          <h3>Calibrated Reviews</h3>
+          <p>Multi-criteria peer reviews that are fair, bias-minimized, and actually meaningful for growth.</p>
+        </div>
+        <div class="card feature-card fade-up delay-3">
+          <div class="feature-icon">🛡️</div>
+          <h3>GitHub Verification</h3>
+          <p>Connect your GitHub to verify skills with real contribution data. No more empty claims.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header text-center fade-up">
+        <h2>From signup to <span class="text-gradient">building</span> in 3 steps</h2>
+        <p>Getting started is ridiculously easy.</p>
+      </div>
+      <div class="steps fade-up delay-1">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Create Your Profile</h3>
+          <p>Add your skills, connect GitHub, and set your goals — takes less than 3 minutes.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Discover or Create a Team</h3>
+          <p>Browse teams looking for your skill set, or create your own and invite others.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Build & Get Reviewed</h3>
+          <p>Collaborate, ship your project, and receive peer reviews that boost your trust score.</p>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:48px;" class="fade-up delay-2">
+        <a href="signup.html" class="btn btn-primary btn-lg interactive-element">Join ConnecT Today →</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-root"></div>
+  <div id="toast-container"></div>
+
+  <div class="mouse-glow" id="mouse-glow"></div>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('');
+    document.getElementById('footer-root').innerHTML = renderFooter();
+
+    // Ambient Mouse Glow
+    const glow = document.getElementById('mouse-glow');
+    document.addEventListener('mousemove', (e) => {
+      glow.style.left = `${e.clientX}px`;
+      glow.style.top = `${e.clientY}px`;
+    });
+
+    // Interactive elements making glow larger
+    const interactives = document.querySelectorAll('.interactive-element, .feature-card, a');
+    interactives.forEach(el => {
+      el.addEventListener('mouseenter', () => glow.classList.add('active'));
+      el.addEventListener('mouseleave', () => glow.classList.remove('active'));
+    });
+
+    // 3D Tilt Effect on Feature Cards
+    const cards = document.querySelectorAll('.feature-card');
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        
+        const rotateX = ((y - centerY) / centerY) * -10; // Max rotation 10deg
+        const rotateY = ((x - centerX) / centerX) * 10;
+        
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+      });
+      
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+      });
+    });
+
+    // Staggered Scroll Animations (Intersection Observer)
+    const fadeElements = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+          entry.target.style.opacity = '1';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    fadeElements.forEach(el => {
+      el.style.animationPlayState = 'paused';
+      el.style.opacity = '0';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

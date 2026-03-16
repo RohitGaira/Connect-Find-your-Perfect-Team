@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnecT — React Version</title>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React 18 + ReactDOM + React Router via CDN (ESM) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "react":            "https://esm.sh/react@18",
+        "react-dom":        "https://esm.sh/react-dom@18",
+        "react-dom/client": "https://esm.sh/react-dom@18/client",
+        "react-router-dom": "https://esm.sh/react-router-dom@6"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { createRoot } from "react-dom/client";
+    // NOTE: In production, use a bundler (Vite/CRA).
+    // For a quick preview, convert App.jsx with Babel standalone or use Vite.
+    // This file documents the setup — App.jsx is the source of truth.
+    document.getElementById('root').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;height:100vh;
+                  font-family:'DM Sans',sans-serif;background:#0a0a0f;color:#f0eeff;text-align:center;gap:16px;flex-direction:column;">
+        <div style="font-size:2rem;">⚛️</div>
+        <h2 style="font-family:'Syne',sans-serif;">React Version</h2>
+        <p style="color:#7b7a8e;max-width:400px;line-height:1.6;">
+          <strong>App.jsx</strong> contains all 8 pages as React components.<br/>
+          Run with <code style="background:rgba(255,255,255,0.08);padding:2px 8px;border-radius:6px;">npx vite</code> 
+          or import via Babel standalone for local preview.
+        </p>
+        <p style="color:#7b7a8e;font-size:0.85rem;">
+          Or open the <strong>HTML version</strong> in the <code>/pages/</code> folder — works without a build step!
+        </p>
+      </div>`;
+  </script>
+</body>
+</html>

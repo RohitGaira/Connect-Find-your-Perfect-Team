@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onboarding — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    .onboarding-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background: radial-gradient(circle at top right, rgba(124, 92, 252, 0.1), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(34, 211, 160, 0.05), transparent 40%);
+    }
+    .onboarding-card {
+      max-width: 600px;
+      padding: 40px;
+      width: 100%;
+    }
+    .step-indicator {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .step-dot {
+      flex: 1;
+      height: 4px;
+      background: var(--surface);
+      border-radius: 4px;
+      transition: background 0.3s;
+    }
+    .step-dot.active {
+      background: var(--primary);
+    }
+    .onboarding-step {
+      display: none;
+      animation: fadeUp 0.3s ease forwards;
+    }
+    .onboarding-step.active {
+      display: block;
+    }
+    .tag-input-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 52px;
+    }
+    .tag {
+      background: var(--primary-dim);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag-remove {
+      cursor: pointer;
+      opacity: 0.7;
+    }
+    .tag-remove:hover { opacity: 1; }
+    #tag-input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      outline: none;
+      flex: 1;
+      min-width: 120px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="onboarding-page">
+    <div class="card onboarding-card fade-up">
+      <div style="text-align:center; margin-bottom:32px;">
+        <div class="logo-icon" style="width:48px;height:48px;font-size:1.2rem;margin:0 auto 16px;" id="logo-icon"></div>
+        <h2 style="font-size:2rem; margin-bottom:8px;">Complete your <span class="text-gradient">Profile</span></h2>
+        <p style="color:var(--text-muted);">Let teams know who you are and what you're building.</p>
+      </div>
+
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+      </div>
+
+      <form id="onboarding-form">
+        
+        <!-- Step 1: Basics -->
+        <div class="onboarding-step active" id="step-1">
+          <h3 style="margin-bottom:24px;">Academic Details</h3>
+          <div class="form-group">
+            <label class="form-label">Degree/Course</label>
+            <input type="text" class="form-input" id="course-input" placeholder="e.g. B.Tech, MCA" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Branch</label>
+            <input type="text" class="form-input" id="branch-input" placeholder="e.g. Computer Science Engineering" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Specialization (Optional)</label>
+            <input type="text" class="form-input" id="spec-input" placeholder="e.g. Artificial Intelligence" />
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-primary next-btn">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Skills & Interests -->
+        <div class="onboarding-step" id="step-2">
+          <h3 style="margin-bottom:24px;">Your Stack & Interests</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Top Skills (Type & press Enter)</label>
+            <div class="tag-input-container" id="skills-container">
+              <input type="text" id="tag-input" placeholder="e.g. React, Python, UI/UX" autocomplete="off" />
+            </div>
+          </div>
+          
+          <div class="form-group" style="margin-top:24px;">
+            <label class="form-label" style="display:flex; justify-content:space-between;">
+              <span>Primary Interest</span>
+            </label>
+            <select class="form-input" style="appearance:none;" id="interest-select">
+              <option value="Frontend Development">Frontend Development</option>
+              <option value="Backend Development">Backend Development</option>
+              <option value="Full Stack Development">Full Stack Development</option>
+              <option value="Machine Learning / AI">Machine Learning / AI</option>
+              <option value="UI/UX Design">UI/UX Design</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+            </select>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:32px;">
+            <button type="button" class="btn btn-ghost prev-btn">← Back</button>
+            <button type="button" class="btn btn-primary next-btn">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Projects -->
+        <div class="onboarding-step" id="step-3">
+          <h3 style="margin-bottom:24px;">Showcase a Project</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;">Add at least one project link to stand out to teams.</p>
+          
+          <div class="form-group">
+            <label class="form-label">Project Name</label>
+            <input type="text" class="form-input" id="proj-name" placeholder="e.g. Portfolio Website" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project URL (GitHub/Live)</label>
+            <input type="url" class="form-input" id="proj-url" placeholder="https://" />
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:32px;">
+            <button type="button" class="btn btn-ghost prev-btn">← Back</button>
+            <button type="submit" class="btn btn-primary" id="finish-btn">Complete Setup 🎉</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('logo-icon').innerHTML = ICONS.users;
+
+    // Check auth
+    const userString = localStorage.getItem('ct_user');
+    let user = userString ? JSON.parse(userString) : null;
+    if (!user) { // fallback to registered user if coming straight from signup
+      const regUser = DB.get('registered_user');
+      if (!regUser) {
+        window.location.href = 'login.html';
+      } else {
+        user = regUser;
+        localStorage.setItem('ct_user', JSON.stringify(user));
+      }
+    }
+
+    if (user.profile_completed) {
+      window.location.href = 'dashboard.html';
+    }
+
+    // Step Logic
+    let currentStep = 1;
+    function showStep(step) {
+      document.querySelectorAll('.onboarding-step').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.step-dot').forEach((el, idx) => el.classList.toggle('active', idx < step));
+      document.getElementById('step-' + step).classList.add('active');
+      currentStep = step;
+    }
+
+    document.querySelectorAll('.next-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Simple validation for step 1
+        if (currentStep === 1) {
+          if (!document.getElementById('course-input').value.trim() || !document.getElementById('branch-input').value.trim()) {
+            showToast('Incomplete', 'Please fill in your Course and Branch.', 'error');
+            return;
+          }
+        }
+        if (currentStep < 3) showStep(currentStep + 1);
+      });
+    });
+
+    document.querySelectorAll('.prev-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (currentStep > 1) showStep(currentStep - 1);
+      });
+    });
+
+    // Tag Input Logic
+    const tagInput = document.getElementById('tag-input');
+    const skillsContainer = document.getElementById('skills-container');
+    let skillsList = [];
+
+    function renderTags() {
+      // clear existing
+      skillsContainer.querySelectorAll('.tag').forEach(t => t.remove());
+      // render
+      skillsList.forEach((skill, idx) => {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.innerHTML = `${skill} <span class="tag-remove" data-idx="${idx}">&times;</span>`;
+        skillsContainer.insertBefore(span, tagInput);
+      });
+      // bind remove
+      skillsContainer.querySelectorAll('.tag-remove').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          skillsList.splice(parseInt(e.target.dataset.idx), 1);
+          renderTags();
+        });
+      });
+    }
+
+    tagInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const val = tagInput.value.trim().replace(',', '');
+        if (val && !skillsList.includes(val)) {
+          skillsList.push(val);
+          renderTags();
+        }
+        tagInput.value = '';
+      }
+    });
+
+    // Form Submit
+    document.getElementById('onboarding-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const course = document.getElementById('course-input').value.trim();
+      const branch = document.getElementById('branch-input').value.trim();
+      const spec = document.getElementById('spec-input').value.trim();
+      const interest = document.getElementById('interest-select').value;
+      const projName = document.getElementById('proj-name').value.trim();
+      const projUrl = document.getElementById('proj-url').value.trim();
+
+      const projects = [];
+      if (projName || projUrl) {
+        projects.push({ name: projName || 'Untitled Project', url: projUrl || '#' });
+      }
+
+      // Convert skills tags to the object format expected by the app
+      const formattedSkills = skillsList.map(s => ({
+        id: 's_' + Date.now() + Math.random(),
+        name: s,
+        level: Math.floor(Math.random() * 40) + 60 // Mock initial level
+      }));
+
+      // Update User
+      user.course = course;
+      user.branch = branch;
+      user.specialization = spec;
+      user.interests = [interest]; // Store as array for future expansion
+      user.projects = projects;
+      user.profile_completed = true;
+
+      DB.set('user', user);
+      localStorage.setItem('ct_user', JSON.stringify(user));
+      
+      if (formattedSkills.length > 0) {
+        DB.set('skills', formattedSkills);
+      }
+
+      showToast('Profile Setup Complete! 🎉', 'Redirecting to Dashboard...');
+      setTimeout(() => window.location.href = 'dashboard.html', 1500);
+    });
+  </script>
+</body>
+</html>

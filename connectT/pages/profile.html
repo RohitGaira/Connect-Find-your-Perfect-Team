@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page">
+    <div class="page-content">
+      <div class="container" style="max-width:860px;">
+
+        <!-- Profile Header -->
+        <div class="profile-header fade-up">
+          <div style="position:relative; display:inline-block;">
+            <div class="avatar avatar-xl" id="profile-avatar"></div>
+            <div id="verified-tick" style="display:none; position:absolute; bottom:0; right:0; width:28px; height:28px; background:var(--primary); color:#fff; border-radius:50%; align-items:center; justify-content:center; border:3px solid var(--bg-card); font-size:12px;" title="GitHub Verified">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+          </div>
+          <div class="profile-info">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <h1 id="profile-name">Loading…</h1>
+              <span class="badge badge-success" id="verified-badge" style="display:none;">
+                <span id="shield-icon" style="display:inline-flex;"></span> Verified
+              </span>
+            </div>
+            <p style="color:var(--text-muted);margin-top:6px;" id="profile-bio">No bio yet.</p>
+            <p style="font-size:0.9rem; font-weight:500; color:var(--text); margin-top:4px;" id="profile-education"></p>
+            <div class="profile-meta" style="margin-top:12px;">
+              <span id="github-meta"></span>
+              <span>
+                <span style="color:var(--accent);display:inline-flex;align-items:center;gap:4px;" id="star-icon"></span>
+                Trust Score: <strong id="trust-score" style="color:var(--text);margin-left:4px;">—</strong>
+              </span>
+              <span>
+                <span style="display:inline-flex;align-items:center;gap:4px;" id="award-icon"></span>
+                <span id="review-count">0</span> Reviews
+              </span>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="edit-btn" style="display:flex;gap:6px;align-items:center;">
+            <span id="edit-icon"></span> Edit Profile
+          </button>
+        </div>
+
+        <!-- Skills, Interests, & Projects -->
+        <div class="fade-up delay-1" style="margin-bottom:40px;">
+          
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:24px;">
+            
+            <!-- Left Col (Skills) -->
+            <div>
+              <h2 style="margin-bottom:20px;">Skills & Trust Levels</h2>
+              <div class="skills-grid" id="skills-grid" style="grid-template-columns: 1fr;">
+                <div class="loading-center" style="padding:32px;"><div class="spinner"></div></div>
+              </div>
+            </div>
+
+            <!-- Right Col (Interests & Projects) -->
+            <div style="display:flex; flex-direction:column; gap:24px;">
+              <div class="card" style="padding:24px;">
+                <h3 style="margin-bottom:16px;">Primary Interests</h3>
+                <div id="interests-container" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+              </div>
+
+              <div class="card" style="padding:24px;">
+                <h3 style="margin-bottom:16px;">Projects</h3>
+                <div id="projects-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Peer Review History -->
+        <div class="fade-up delay-2">
+          <h2 style="margin-bottom:20px;display:flex;align-items:center;gap:8px;">
+            <span id="trending-icon"></span> Peer Review History
+          </h2>
+          <div id="reviews-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Edit Profile</h3>
+        <button class="modal-close" id="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-icon-wrap">
+            <span class="icon" style="font-size: 1.1rem; left: 12px;">👤</span>
+            <input type="text" id="edit-name" class="form-input" placeholder="Your name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <div class="input-icon-wrap">
+            <span class="icon" style="font-size: 1.1rem; left: 12px;">📝</span>
+            <input type="text" id="edit-bio" class="form-input" placeholder="Short bio about yourself">
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <div class="form-group" style="flex:1; min-width:120px;">
+            <label class="form-label">Course</label>
+            <input type="text" id="edit-course" class="form-input" placeholder="e.g. B.Tech">
+          </div>
+          <div class="form-group" style="flex:1; min-width:120px;">
+            <label class="form-label">Branch</label>
+            <input type="text" id="edit-branch" class="form-input" placeholder="e.g. CSE">
+          </div>
+          <div class="form-group" style="flex:1; min-width:120px;">
+            <label class="form-label">Specialization</label>
+            <input type="text" id="edit-spec" class="form-input" placeholder="e.g. AI">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Primary Interest</label>
+          <input type="text" id="edit-interest" class="form-input" placeholder="e.g. Frontend Development">
+        </div>
+        
+        <hr style="border:none; border-top:1px solid var(--border); margin:24px 0;">
+        <h4 style="margin-bottom:12px;">Linked Accounts</h4>
+        
+        <div id="github-connect-section" style="display:flex; align-items:center; justify-content:space-between; background:var(--bg); border:1px solid var(--border); padding:16px; border-radius:12px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:40px; height:40px; background:var(--surface); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:var(--text);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            </div>
+            <div>
+              <p style="font-weight:600; font-size:0.95rem; margin-bottom:2px;">GitHub</p>
+              <p style="font-size:0.8rem; color:var(--text-muted);" id="github-status-text">Not connected</p>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="connect-github-btn" style="display:flex; align-items:center; gap:8px;">
+            <span>Connect</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancel-modal">Cancel</button>
+        <button class="btn btn-primary" id="save-modal">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('profile');
+    document.getElementById('footer-root').innerHTML = renderFooter();
+    document.getElementById('shield-icon').innerHTML = ICONS.shield;
+    document.getElementById('star-icon').innerHTML = ICONS.star;
+    document.getElementById('award-icon').innerHTML = ICONS.award;
+    document.getElementById('edit-icon').innerHTML = ICONS.edit;
+    document.getElementById('trending-icon').innerHTML = ICONS.trending;
+
+    const user = JSON.parse(localStorage.getItem('ct_user') || '{}');
+    const regUser = DB.get('registered_user') || {};
+    const profile = { ...user, ...regUser };
+
+    // Fill profile header
+    const name = profile.name || profile.full_name || 'Student';
+    document.getElementById('profile-name').textContent = name;
+    document.getElementById('profile-avatar').textContent = getInitials(name);
+    document.getElementById('profile-bio').textContent = profile.bio || 'No bio yet.';
+    document.getElementById('profile-education').textContent = (profile.course && profile.branch) ? `${profile.course} ${profile.branch}${profile.specialization ? ` (${profile.specialization})` : ''}` : 'Education details not set';
+    document.getElementById('trust-score').textContent = profile.trust_score || 72;
+
+    const githubMeta = document.getElementById('github-meta');
+    
+    function renderVerifiedState() {
+      const isConnected = !!profile.github_connected;
+      githubMeta.innerHTML = `${ICONS.github} <span style="margin-left:5px;color:${isConnected ? 'var(--primary)' : 'var(--text-muted)'};">${isConnected ? 'GitHub Connected' : 'GitHub Not Connected'}</span>`;
+      document.getElementById('verified-badge').style.display = isConnected ? 'inline-flex' : 'none';
+      document.getElementById('verified-tick').style.display = isConnected ? 'flex' : 'none';
+      document.getElementById('github-status-text').textContent = isConnected ? 'Connected (Verified)' : 'Not connected';
+      
+      const connectBtn = document.getElementById('connect-github-btn');
+      if (isConnected) {
+        connectBtn.textContent = 'Disconnect';
+        connectBtn.classList.remove('btn-primary');
+        connectBtn.classList.add('btn-ghost');
+      } else {
+        connectBtn.innerHTML = '<span>Connect</span>';
+        connectBtn.classList.remove('btn-ghost');
+        connectBtn.classList.add('btn-outline');
+      }
+    }
+    renderVerifiedState();
+
+    // Skills
+    const skills = DB.get('skills') || [];
+    const skillIconMap = {
+      React: ICONS.code, Python: ICONS.code, 'Node.js': ICONS.code,
+      TypeScript: ICONS.code, Java: ICONS.code,
+      'UI/UX Design': ICONS.palette, Figma: ICONS.palette,
+      MongoDB: ICONS.database, PostgreSQL: ICONS.database,
+      'Machine Learning': ICONS.brain,
+    };
+    const skillsGrid = document.getElementById('skills-grid');
+
+    if (skills.length === 0) {
+      skillsGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">No skills added yet. Edit your profile to add skills.</p>`;
+    } else {
+      skillsGrid.innerHTML = skills.map(s => `
+        <div class="card skill-card">
+          <div class="skill-header">
+            <span style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:0.9rem;">
+              <span style="color:var(--primary);">${skillIconMap[s.name] || ICONS.code}</span>
+              ${s.name}
+            </span>
+            <span style="font-size:0.82rem;color:var(--text-muted);">${s.level}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:0%" data-width="${s.level}%"></div>
+          </div>
+        </div>`).join('');
+
+      // Animate progress bars
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.querySelectorAll('.progress-fill').forEach(el => {
+            el.style.width = el.dataset.width;
+          });
+        });
+      });
+    }
+
+    // Interests
+    const interestsContainer = document.getElementById('interests-container');
+    const interests = profile.interests && profile.interests.length > 0 ? profile.interests : ['Not specified'];
+    interestsContainer.innerHTML = interests.map(i => `<span class="skill-tag">${i}</span>`).join('');
+
+    // Projects
+    const projectsContainer = document.getElementById('projects-container');
+    if (!profile.projects || profile.projects.length === 0) {
+      projectsContainer.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">No projects added yet.</p>';
+    } else {
+      projectsContainer.innerHTML = profile.projects.map(p => `
+        <div style="border:1px solid var(--border); padding:12px; border-radius:8px;">
+          <h4 style="font-size:0.95rem; margin-bottom:4px;">${p.name}</h4>
+          <a href="${p.url}" target="_blank" style="font-size:0.8rem; color:var(--primary); text-decoration:none;">View Project →</a>
+        </div>
+      `).join('');
+    }
+
+    // Reviews
+    const completedReviews = DB.get('completed_reviews') || [];
+    document.getElementById('review-count').textContent = completedReviews.length;
+    const reviewsList = document.getElementById('reviews-list');
+
+    if (completedReviews.length === 0) {
+      reviewsList.innerHTML = `<p style="color:var(--text-muted);">No peer reviews received yet. Complete projects to earn reviews.</p>`;
+    } else {
+      reviewsList.innerHTML = completedReviews.map(r => {
+        const avg = ((r.technical_contribution + r.communication + r.problem_solving + r.reliability + r.code_quality) / 5).toFixed(1);
+        return `
+          <div class="card review-item" style="margin-bottom:12px;">
+            <div>
+              <h3 style="margin-bottom:4px;">${r.team_name || 'Project'}</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);">${new Date(r.submitted_at).toLocaleDateString()}</p>
+            </div>
+            <div style="text-align:right;">
+              <div class="review-score">${avg}</div>
+              <p style="font-size:0.75rem;color:var(--text-muted);">Calibration Score</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    const modal = document.getElementById('edit-modal');
+    const inputName = document.getElementById('edit-name');
+    const inputBio = document.getElementById('edit-bio');
+    const inputCourse = document.getElementById('edit-course');
+    const inputBranch = document.getElementById('edit-branch');
+    const inputSpec = document.getElementById('edit-spec');
+    const inputInterest = document.getElementById('edit-interest');
+    
+    document.getElementById('edit-btn').addEventListener('click', () => {
+      inputName.value = document.getElementById('profile-name').textContent;
+      const currentBio = document.getElementById('profile-bio').textContent;
+      inputBio.value = currentBio === 'No bio yet.' ? '' : currentBio;
+      
+      inputCourse.value = profile.course || '';
+      inputBranch.value = profile.branch || '';
+      inputSpec.value = profile.specialization || '';
+      inputInterest.value = profile.interests ? profile.interests[0] : '';
+
+      modal.classList.add('active');
+    });
+
+    const closeModal = () => modal.classList.remove('active');
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    document.getElementById('cancel-modal').addEventListener('click', closeModal);
+
+    document.getElementById('save-modal').addEventListener('click', () => {
+      const newName = inputName.value.trim();
+      const newBio = inputBio.value.trim();
+      const newCourse = inputCourse.value.trim();
+      const newBranch = inputBranch.value.trim();
+      const newSpec = inputSpec.value.trim();
+      const newInterest = inputInterest.value.trim();
+      
+      if (!newName) {
+        showToast('Error', 'Name cannot be empty', 'error');
+        return;
+      }
+      
+      const sessionUser = JSON.parse(localStorage.getItem('ct_user') || '{}');
+      const registeredUser = DB.get('registered_user') || {};
+      
+      const updatedUser = { 
+        ...sessionUser, 
+        name: newName, 
+        bio: newBio,
+        course: newCourse,
+        branch: newBranch,
+        specialization: newSpec,
+        interests: newInterest ? [newInterest] : []
+      };
+      profile.course = newCourse;
+      profile.branch = newBranch;
+      profile.specialization = newSpec;
+      profile.interests = updatedUser.interests;
+
+      DB.set('user', updatedUser);
+      localStorage.setItem('ct_user', JSON.stringify(updatedUser));
+
+      if (registeredUser.email === sessionUser.email || !sessionUser.email) {
+        DB.set('registered_user', { ...registeredUser, name: newName, bio: newBio, course: newCourse, branch: newBranch, specialization: newSpec, interests: updatedUser.interests });
+      }
+      
+      // Update UI
+      document.getElementById('profile-name').textContent = newName;
+      document.getElementById('profile-avatar').textContent = getInitials(newName);
+      document.getElementById('profile-bio').textContent = newBio || 'No bio yet.';
+      document.getElementById('profile-education').textContent = (newCourse && newBranch) ? `${newCourse} ${newBranch}${newSpec ? ` (${newSpec})` : ''}` : 'Education details not set';
+      document.getElementById('interests-container').innerHTML = updatedUser.interests.length > 0 ? `<span class="skill-tag">${newInterest}</span>` : '<span class="skill-tag">Not specified</span>';
+      
+      closeModal();
+      showToast('Profile Updated', 'Your profile has been updated successfully.', 'success');
+    });
+
+    // Mock GitHub OAuth FLow
+    document.getElementById('connect-github-btn').addEventListener('click', function() {
+      if (profile.github_connected) {
+        // Disconnect
+        profile.github_connected = false;
+        profile.trust_score = Math.max(0, (profile.trust_score || 72) - 15);
+        
+        DB.set('user', profile);
+        localStorage.setItem('ct_user', JSON.stringify(profile));
+        document.getElementById('trust-score').textContent = profile.trust_score;
+        renderVerifiedState();
+        showToast('Disconnected', 'GitHub has been disconnected from your profile.', 'info');
+        return;
+      }
+
+      // Connect (Mock loading state)
+      const btn = this;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<div class="spinner" style="width:14px; height:14px; border-width:2px; margin-right:6px;"></div> Connecting...`;
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        
+        profile.github_connected = true;
+        profile.trust_score = (profile.trust_score || 72) + 15;
+        
+        DB.set('user', profile);
+        localStorage.setItem('ct_user', JSON.stringify(profile));
+        
+        document.getElementById('trust-score').textContent = profile.trust_score;
+        renderVerifiedState();
+        showToast('GitHub Verified! 🎉', 'Your GitHub account has been connected securely.', 'success');
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

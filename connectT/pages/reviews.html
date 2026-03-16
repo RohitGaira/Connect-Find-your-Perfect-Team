@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peer Reviews — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page">
+    <div class="page-content">
+      <div class="container" style="max-width:820px;">
+
+        <div class="section-header fade-up">
+          <h1>Peer <span class="text-gradient">Reviews</span></h1>
+          <p>Calibrated reviews that build trust across the platform</p>
+        </div>
+
+        <!-- Pending Reviews -->
+        <div class="fade-up delay-1" style="margin-bottom:48px;">
+          <h2 style="margin-bottom:20px;display:flex;align-items:center;gap:8px;">
+            <span id="clock-icon" style="color:var(--accent);"></span> Pending Reviews
+          </h2>
+          <div id="pending-list"></div>
+        </div>
+
+        <!-- Completed Reviews -->
+        <div class="fade-up delay-2">
+          <h2 style="margin-bottom:20px;display:flex;align-items:center;gap:8px;">
+            <span id="check-icon" style="color:var(--success);"></span> Completed Reviews
+          </h2>
+          <div id="completed-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('reviews');
+    document.getElementById('footer-root').innerHTML = renderFooter();
+    document.getElementById('clock-icon').innerHTML = ICONS.clock;
+    document.getElementById('check-icon').innerHTML = ICONS.check;
+
+    const CRITERIA = [
+      { key: 'technical_contribution', label: 'Technical Contribution' },
+      { key: 'communication',          label: 'Communication & Collaboration' },
+      { key: 'problem_solving',        label: 'Problem Solving' },
+      { key: 'reliability',            label: 'Reliability & Deadlines' },
+      { key: 'code_quality',           label: 'Code Quality' },
+    ];
+
+    let pendingReviews = DB.get('pending_reviews') || [];
+    let completedReviews = DB.get('completed_reviews') || [];
+    let activeReview = null;
+    let ratings = {};
+
+    function sliderHTML(criterion) {
+      return `
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="range" class="review-slider" min="1" max="10" value="5" data-criterion="${criterion}" oninput="rate('${criterion}', this.value)">
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+            <span>Needs Work</span>
+            <span id="label-${criterion}" style="font-weight:600; color:var(--text); font-size:0.85rem;">Average (5/10)</span>
+            <span>Exceptional</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function rate(criterion, val) {
+      ratings[criterion] = parseInt(val);
+      const label = document.getElementById(`label-${criterion}`);
+      if (!label) return;
+      
+      let text = '';
+      if (val <= 3) text = `Needs Work (${val}/10)`;
+      else if (val <= 6) text = `Average (${val}/10)`;
+      else if (val <= 8) text = `Good (${val}/10)`;
+      else text = `Exceptional (${val}/10)`;
+      
+      label.textContent = text;
+    }
+
+    function renderPending() {
+      const list = document.getElementById('pending-list');
+      if (pendingReviews.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No pending reviews. Join a team to start reviewing teammates.</p>`;
+        return;
+      }
+      list.innerHTML = pendingReviews.map((r, i) => {
+        const key = `${r.user_id}-${r.team_id}`;
+        return `
+          <div style="margin-bottom:12px;">
+            <div class="card pending-card" style="padding:20px;display:flex;align-items:center;justify-content:space-between;"
+                 onclick="toggleReview('${key}', ${i})">
+              <div>
+                <h3 style="margin-bottom:4px;">${r.name}</h3>
+                <p style="font-size:0.83rem;color:var(--text-muted);">${r.team_name} — ${r.project}</p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();toggleReview('${key}', ${i})" id="btn-${key}">
+                Review
+              </button>
+            </div>
+
+            <div id="form-${key}" style="display:none;" class="review-form card">
+              <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:20px;">
+                Calibrate <strong>${r.name}</strong> on each criterion (1–10 scale)
+              </p>
+              <div style="display:flex; flex-direction:column; gap:24px; margin-bottom:24px;">
+                ${CRITERIA.map(c => `
+                  <div>
+                    <span style="font-size:0.9rem; font-weight:600; margin-bottom:8px; display:block;">${c.label}</span>
+                    ${sliderHTML(c.key + '_' + key)}
+                  </div>
+                `).join('')}
+              </div>
+              
+              <div class="form-group" style="margin-bottom:24px;">
+                <label class="form-label">Written Feedback (Optional)</label>
+                <textarea id="feedback-${key}" class="form-input" placeholder="What did they do well? What could they improve?" style="min-height:80px; resize:vertical; padding:12px;"></textarea>
+              </div>
+
+              <button class="btn btn-primary w-full" style="justify-content:center;"
+                      onclick="submitReview('${r.user_id}', '${r.team_id}', '${r.team_name}', '${r.name}', '${key}')">
+                Submit Calibrated Review
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleReview(key, idx) {
+      const form = document.getElementById(`form-${key}`);
+      const btn  = document.getElementById(`btn-${key}`);
+      const isOpen = form.style.display !== 'none';
+
+      // Close all others
+      document.querySelectorAll('[id^="form-"]').forEach(f => f.style.display = 'none');
+      document.querySelectorAll('[id^="btn-"]').forEach(b => b.textContent = 'Review');
+
+      if (!isOpen) {
+        form.style.display = 'block';
+        btn.textContent = 'Close';
+        ratings = {};
+        activeReview = key;
+        // Remap criterion keys to include key suffix
+        CRITERIA.forEach(c => {
+          ratings[c.key + '_' + key] = 5; // Default slider value
+        });
+      }
+    }
+
+    function submitReview(userId, teamId, teamName, revieweeName, key) {
+      // Sliders always have a value (default 5), so no need to block on allRated for sliders.
+      const feedbackEl = document.getElementById(`feedback-${key}`);
+      const feedback = feedbackEl ? feedbackEl.value.trim() : '';
+
+      const review = {
+        id: 'rev_' + Date.now(),
+        reviewee_id: userId,
+        team_id: teamId,
+        team_name: teamName,
+        reviewee_name: revieweeName,
+        technical_contribution: ratings['technical_contribution_' + key] / 2, // Convert 1-10 to 1-5 scale for DB
+        communication:          ratings['communication_' + key] / 2,
+        problem_solving:        ratings['problem_solving_' + key] / 2,
+        reliability:            ratings['reliability_' + key] / 2,
+        code_quality:           ratings['code_quality_' + key] / 2,
+        feedback:               feedback,
+        submitted_at: new Date().toISOString(),
+      };
+
+      completedReviews.unshift(review);
+      DB.set('completed_reviews', completedReviews);
+
+      pendingReviews = pendingReviews.filter(r => !(r.user_id === userId && r.team_id === teamId));
+      DB.set('pending_reviews', pendingReviews);
+
+      ratings = {};
+      activeReview = null;
+      showToast('Review submitted! 🎉', 'Thank you for your feedback.');
+      renderPending();
+      renderCompleted();
+    }
+
+    function renderCompleted() {
+      const list = document.getElementById('completed-list');
+      if (completedReviews.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted);">No reviews submitted yet.</p>`;
+        return;
+      }
+      list.innerHTML = completedReviews.map(r => {
+        const avg = ((r.technical_contribution + r.communication + r.problem_solving + r.reliability + r.code_quality) / 5).toFixed(1);
+        return `
+          <div class="card review-item" style="margin-bottom:12px;">
+            <div>
+              <h3 style="margin-bottom:4px;">${r.reviewee_name || 'Teammate'}</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);">
+                ${r.team_name} · ${new Date(r.submitted_at).toLocaleDateString()}
+              </p>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="color:var(--accent);font-size:1.2rem;">★</span>
+                <span style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--text);">${avg}</span>
+              </div>
+              ${r.feedback ? `<p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${r.feedback}">💬 "${r.feedback}"</p>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    renderPending();
+    renderCompleted();
+  </script>
+</body>
+</html>

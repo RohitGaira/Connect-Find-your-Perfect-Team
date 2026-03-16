@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnecT — Find Your Perfect Team</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="container">
+      <div class="fade-up">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:var(--primary-dim);border:1px solid rgba(124,92,252,0.3);border-radius:99px;padding:6px 16px;font-size:0.8rem;font-weight:600;color:var(--primary);margin-bottom:24px;">
+          ✦ Built for BTech students
+        </div>
+        <h1>Find Your <span class="text-gradient">Dream Team</span><br>Build Something Epic</h1>
+        <p>ConnecT matches you with the right teammates based on skills, trust scores, and shared goals — for hackathons, PBLs, and beyond.</p>
+        <div class="hero-actions">
+          <a href="pages/signup.html" class="btn btn-primary btn-lg">Get Started Free →</a>
+          <a href="pages/dashboard.html" class="btn btn-ghost btn-lg">Browse Teams</a>
+        </div>
+      </div>
+
+      <div class="hero-stats fade-up delay-3">
+        <div class="hero-stat">
+          <div class="num text-gradient">500+</div>
+          <div class="label">Students Connected</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num text-gradient">120+</div>
+          <div class="label">Teams Formed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num text-gradient">95%</div>
+          <div class="label">Satisfaction Rate</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num text-gradient">40+</div>
+          <div class="label">Hackathons Won</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="container">
+      <div class="section-header text-center fade-up">
+        <h2>Everything you need to <span class="text-gradient">build great teams</span></h2>
+        <p>From skill matching to peer reviews, we've got the whole workflow covered.</p>
+      </div>
+      <div class="features-grid">
+        <div class="card feature-card fade-up delay-1">
+          <div class="feature-icon">🎯</div>
+          <h3>Smart Skill Matching</h3>
+          <p>Our algorithm connects you with teammates whose skills complement yours — no more mismatched teams.</p>
+        </div>
+        <div class="card feature-card fade-up delay-2">
+          <div class="feature-icon">⭐</div>
+          <h3>Trust Score System</h3>
+          <p>Earn trust through peer reviews and consistent contributions. Your score follows you across projects.</p>
+        </div>
+        <div class="card feature-card fade-up delay-3">
+          <div class="feature-icon">💬</div>
+          <h3>Built-in Messaging</h3>
+          <p>Chat with your team in real-time — group chats, direct messages, all in one place.</p>
+        </div>
+        <div class="card feature-card fade-up delay-1">
+          <div class="feature-icon">🔍</div>
+          <h3>Team Discovery</h3>
+          <p>Browse open teams by skill needs, project type, or hackathon. Find your fit instantly.</p>
+        </div>
+        <div class="card feature-card fade-up delay-2">
+          <div class="feature-icon">📊</div>
+          <h3>Calibrated Reviews</h3>
+          <p>Multi-criteria peer reviews that are fair, bias-minimized, and actually meaningful for growth.</p>
+        </div>
+        <div class="card feature-card fade-up delay-3">
+          <div class="feature-icon">🛡️</div>
+          <h3>GitHub Verification</h3>
+          <p>Connect your GitHub to verify skills with real contribution data. No more empty claims.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header text-center fade-up">
+        <h2>From signup to <span class="text-gradient">building</span> in 3 steps</h2>
+        <p>Getting started is ridiculously easy.</p>
+      </div>
+      <div class="steps fade-up delay-1">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Create Your Profile</h3>
+          <p>Add your skills, connect GitHub, and set your goals — takes less than 3 minutes.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Discover or Create a Team</h3>
+          <p>Browse teams looking for your skill set, or create your own and invite others.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Build & Get Reviewed</h3>
+          <p>Collaborate, ship your project, and receive peer reviews that boost your trust score.</p>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:48px;" class="fade-up delay-2">
+        <a href="pages/signup.html" class="btn btn-primary btn-lg">Join ConnecT Today →</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-root"></div>
+  <div id="toast-container"></div>
+
+  <script src="js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('');
+    document.getElementById('footer-root').innerHTML = renderFooter();
+  </script>
+</body>
+</html>
