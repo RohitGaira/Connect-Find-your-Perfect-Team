@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page">
+    <div class="page-content">
+      <div class="container" style="max-width:900px;">
+
+        <!-- Section Header -->
+        <div class="section-header fade-up">
+          <h1>Project <span class="text-gradient">Hub</span></h1>
+          <p>Create projects, find team members, and manage your work</p>
+        </div>
+
+        <!-- Create Project Form -->
+        <div class="card fade-up delay-1" style="padding:28px; margin-bottom:32px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+            <h2 style="margin:0; display:flex; align-items:center; gap:10px;">
+              <span id="plus-icon" style="color:var(--primary);"></span> Create a Project
+            </h2>
+            <button class="btn btn-ghost btn-sm" id="toggle-form-btn" onclick="toggleCreateForm()">Hide</button>
+          </div>
+
+          <div id="create-form">
+            <div class="form-group">
+              <label class="form-label">Project Title</label>
+              <input type="text" class="form-input" id="proj-title" placeholder="e.g. AI Study Buddy" maxlength="100" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea class="form-input" id="proj-desc" placeholder="Describe your project, goals, and what you're building…" style="min-height:120px; resize:vertical;" maxlength="2000"></textarea>
+              <div class="char-counter" id="char-counter">0 / 2000</div>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <div class="form-group" style="flex:1; min-width:200px;">
+                <label class="form-label">Required Skills (comma-separated)</label>
+                <input type="text" class="form-input" id="proj-skills" placeholder="e.g. React, Python, Node.js" />
+              </div>
+              <div class="form-group" style="flex:1; min-width:200px;">
+                <label class="form-label">Preferred Interests</label>
+                <input type="text" class="form-input" id="proj-interests" placeholder="e.g. Full Stack, AI/ML" />
+              </div>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <div class="form-group" style="flex:1; min-width:140px;">
+                <label class="form-label">Category</label>
+                <select class="form-input" id="proj-category">
+                  <option value="">Select category</option>
+                  <option value="web-development">Web Development</option>
+                  <option value="mobile-app">Mobile App</option>
+                  <option value="data-science">Data Science</option>
+                  <option value="ai-ml">AI / ML</option>
+                  <option value="research">Research</option>
+                  <option value="design">Design</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:0 0 120px;">
+                <label class="form-label">Max Team Size</label>
+                <input type="number" class="form-input" id="proj-size" min="2" max="10" value="4" />
+              </div>
+              <div class="form-group" style="flex:1; min-width:160px;">
+                <label class="form-label">Deadline (optional)</label>
+                <input type="date" class="form-input" id="proj-deadline" />
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top:8px;" onclick="createProject()">
+              Create Project & Get Recommendations
+            </button>
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div id="recs-section" class="fade-up delay-2" style="margin-bottom:32px; display:none;">
+          <h2 style="margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+            <span id="users-icon" style="color:var(--primary);"></span> Recommended Members
+          </h2>
+          <p id="recs-info" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;"></p>
+          <div id="recs-list"></div>
+        </div>
+
+        <!-- My Projects -->
+        <div class="fade-up delay-2">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+            <h2 style="margin:0; display:flex; align-items:center; gap:8px;">
+              <span id="folder-icon" style="color:var(--accent);"></span> My Projects
+            </h2>
+            <div class="filter-bar">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="created">Created</button>
+              <button class="filter-btn" data-filter="joined">Joined</button>
+              <button class="filter-btn" data-filter="recruiting">Recruiting</button>
+              <button class="filter-btn" data-filter="in-progress">In Progress</button>
+              <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+          </div>
+          <div id="my-projects-list"></div>
+          <div id="projects-empty" class="empty-state" style="display:none;">
+            <div class="empty-icon">📁</div>
+            <p>No projects match this filter. Create one above!</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Invite Modal -->
+  <div class="modal-overlay" id="invite-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Send Invitation</h3>
+        <button class="modal-close" onclick="closeInviteModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:12px;">Inviting: <strong id="invite-recipient"></strong></p>
+        <div class="form-group">
+          <label class="form-label">Personal Message (optional)</label>
+          <textarea class="form-input" id="invite-msg" placeholder="Tell them why you'd like to work together…" style="min-height:80px; resize:vertical;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeInviteModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="sendInvitation()">Send Invitation</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('projects');
+    document.getElementById('footer-root').innerHTML = renderFooter();
+    document.getElementById('plus-icon').innerHTML = ICONS.plus;
+    document.getElementById('users-icon').innerHTML = ICONS.users;
+    document.getElementById('folder-icon').innerHTML = ICONS.folder;
+
+    const user = JSON.parse(localStorage.getItem('ct_user') || '{}');
+    let currentFilter = 'all';
+    let lastCreatedProjectId = null;
+    let inviteUserId = null;
+
+    // ─── Char counter ────────────────────────────────────────
+    const descEl = document.getElementById('proj-desc');
+    const counterEl = document.getElementById('char-counter');
+    descEl.addEventListener('input', () => {
+      counterEl.textContent = `${descEl.value.length} / 2000`;
+    });
+
+    // ─── Toggle form ─────────────────────────────────────────
+    function toggleCreateForm() {
+      const form = document.getElementById('create-form');
+      const btn = document.getElementById('toggle-form-btn');
+      const hidden = form.style.display === 'none';
+      form.style.display = hidden ? 'block' : 'none';
+      btn.textContent = hidden ? 'Hide' : 'Show';
+    }
+
+    // ─── Create Project ──────────────────────────────────────
+    function createProject() {
+      const title = document.getElementById('proj-title').value.trim();
+      const description = document.getElementById('proj-desc').value.trim();
+      const skills = document.getElementById('proj-skills').value.trim();
+      const interests = document.getElementById('proj-interests').value.trim();
+      const category = document.getElementById('proj-category').value;
+      const maxMembers = parseInt(document.getElementById('proj-size').value) || 4;
+      const deadline = document.getElementById('proj-deadline').value;
+
+      if (!title || !description || !skills) {
+        showToast('Missing fields', 'Title, description, and skills are required.', 'error');
+        return;
+      }
+
+      const newProject = {
+        id: 'p_' + Date.now(),
+        title,
+        description,
+        requiredSkills: skills.split(',').map(s => s.trim()).filter(Boolean),
+        preferredInterests: interests.split(',').map(s => s.trim()).filter(Boolean),
+        category: category || 'other',
+        maxMembers,
+        status: 'recruiting',
+        creator_id: 'self',
+        members: ['self'],
+        deadline: deadline || null,
+        created_at: new Date().toISOString(),
+      };
+
+      const projects = DB.get('projects') || [];
+      projects.unshift(newProject);
+      DB.set('projects', projects);
+
+      lastCreatedProjectId = newProject.id;
+
+      // Clear form
+      document.getElementById('proj-title').value = '';
+      descEl.value = '';
+      counterEl.textContent = '0 / 2000';
+      document.getElementById('proj-skills').value = '';
+      document.getElementById('proj-interests').value = '';
+      document.getElementById('proj-category').value = '';
+      document.getElementById('proj-size').value = '4';
+      document.getElementById('proj-deadline').value = '';
+
+      showToast('Project created! 🎉', 'Finding recommended team members…');
+      renderMyProjects();
+      showRecommendations(newProject);
+    }
+
+    // ─── Recommendations ─────────────────────────────────────
+    function showRecommendations(project) {
+      const mockUsers = DB.get('mock_users') || [];
+      const mySkills = (DB.get('skills') || []).map(s => s.name);
+
+      const recs = mockUsers.map(u => {
+        const score = computeMatchScore(u.skills, project.requiredSkills);
+        return { user: u, score };
+      }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+
+      const section = document.getElementById('recs-section');
+      const list = document.getElementById('recs-list');
+      const info = document.getElementById('recs-info');
+
+      if (recs.length === 0) {
+        section.style.display = 'block';
+        info.textContent = 'No matching users found for this project.';
+        list.innerHTML = '';
+        return;
+      }
+
+      section.style.display = 'block';
+      info.textContent = `Found ${recs.length} recommended users for "${project.title}"`;
+
+      list.innerHTML = recs.map(r => {
+        const u = r.user;
+        const scoreClass = r.score >= 70 ? 'match-high' : r.score >= 40 ? 'match-medium' : 'match-low';
+        const skillTags = (u.skills || []).map(s => {
+          const isMatch = project.requiredSkills.map(x => x.toLowerCase()).includes(s.toLowerCase());
+          return `<span class="skill-tag" style="${isMatch ? 'background:var(--primary-dim);color:var(--primary);border-color:var(--primary);' : ''}">${s}</span>`;
+        }).join('');
+
+        return `
+          <div class="card rec-card">
+            <div class="avatar avatar-md" style="background:var(--bg-glass);border:1px solid var(--border);color:var(--text);">${getInitials(u.name)}</div>
+            <div class="rec-info">
+              <div class="rec-name">${u.name}</div>
+              <div class="rec-dept">${u.course} ${u.branch} · Trust: ${u.trust_score}</div>
+              <div class="rec-skills">${skillTags}</div>
+            </div>
+            <div class="match-circle ${scoreClass}">${r.score}%</div>
+            <button class="btn btn-primary btn-sm" onclick="openInviteModal('${u.id}', '${u.name}')">
+              ${ICONS.send} Invite
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    // ─── Invite Modal ────────────────────────────────────────
+    function openInviteModal(userId, userName) {
+      inviteUserId = userId;
+      document.getElementById('invite-recipient').textContent = userName;
+      document.getElementById('invite-msg').value = '';
+      document.getElementById('invite-modal').classList.add('active');
+    }
+
+    function closeInviteModal() {
+      document.getElementById('invite-modal').classList.remove('active');
+      inviteUserId = null;
+    }
+
+    function sendInvitation() {
+      if (!inviteUserId) return;
+      const name = document.getElementById('invite-recipient').textContent;
+      showToast('Invitation sent! 🎉', `${name} will be notified about your project.`);
+      closeInviteModal();
+    }
+
+    // ─── My Projects ─────────────────────────────────────────
+    function renderMyProjects() {
+      const projects = DB.get('projects') || [];
+      const list = document.getElementById('my-projects-list');
+      const empty = document.getElementById('projects-empty');
+
+      let filtered = projects;
+      if (currentFilter === 'created') filtered = projects.filter(p => p.creator_id === 'self');
+      else if (currentFilter === 'joined') filtered = projects.filter(p => p.creator_id !== 'self' && (p.members || []).includes('self'));
+      else if (currentFilter !== 'all') filtered = projects.filter(p => p.status === currentFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      list.innerHTML = filtered.map(p => {
+        const isCreator = p.creator_id === 'self';
+        const memberCount = (p.members || []).length;
+        const statusClass = p.status === 'recruiting' ? 'status-recruiting' :
+                            p.status === 'in-progress' ? 'status-in-progress' : 'status-completed';
+        const statusLabel = p.status.replace('-', ' ').toUpperCase();
+        const skillTags = (p.requiredSkills || []).map(s => `<span class="skill-tag">${s}</span>`).join('');
+        const categoryLabel = (p.category || 'other').replace('-', ' ');
+
+        return `
+          <div class="card project-card-full">
+            <div class="project-header">
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+                  <h3 style="margin:0;">${p.title}</h3>
+                  <span class="project-status ${statusClass}">${statusLabel}</span>
+                  ${isCreator ? '<span style="font-size:0.75rem; color:var(--primary); font-weight:600;">(Creator)</span>' : ''}
+                </div>
+                <p style="font-size:0.88rem; color:var(--text-soft); margin-bottom:0;">${p.description}</p>
+              </div>
+            </div>
+
+            <div class="project-meta-row">
+              <span>${ICONS.users} ${memberCount}/${p.maxMembers} members</span>
+              <span style="text-transform:capitalize;">${categoryLabel}</span>
+              ${p.deadline ? `<span>${ICONS.calendar} Deadline: ${new Date(p.deadline).toLocaleDateString()}</span>` : ''}
+              <span>${ICONS.clock} Created: ${new Date(p.created_at).toLocaleDateString()}</span>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;">${skillTags}</div>
+
+            <div class="project-actions">
+              ${isCreator && p.status === 'recruiting' ? `
+                <button class="btn btn-primary btn-sm" onclick="findMembers('${p.id}')">
+                  ${ICONS.userPlus} Find Members
+                </button>` : ''}
+              ${isCreator ? `
+                <button class="btn btn-ghost btn-sm" onclick="cycleStatus('${p.id}')">
+                  ${ICONS.edit} Update Status
+                </button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function findMembers(projectId) {
+      const projects = DB.get('projects') || [];
+      const project = projects.find(p => p.id === projectId);
+      if (project) showRecommendations(project);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cycleStatus(projectId) {
+      const projects = DB.get('projects') || [];
+      const project = projects.find(p => p.id === projectId);
+      if (!project) return;
+
+      const statusOrder = ['recruiting', 'in-progress', 'completed'];
+      const idx = statusOrder.indexOf(project.status);
+      project.status = statusOrder[(idx + 1) % statusOrder.length];
+      DB.set('projects', projects);
+      renderMyProjects();
+      showToast('Status updated', `Project is now: ${project.status.replace('-', ' ')}`);
+    }
+
+    // ─── Filter buttons ──────────────────────────────────────
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderMyProjects();
+      });
+    });
+
+    // ─── Init ────────────────────────────────────────────────
+    renderMyProjects();
+  </script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>People — ConnecT</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page">
+    <div class="page-content">
+      <div class="container" style="max-width:900px;">
+
+        <!-- Header -->
+        <div class="section-header fade-up">
+          <h1>Find <span class="text-gradient">People</span></h1>
+          <p>Discover students by skill, interest, or department — and connect</p>
+          <a href="recommendations.html" style="display:inline-flex; align-items:center; gap:6px; margin-top:12px; color:var(--primary); text-decoration:none; font-size:0.88rem; font-weight:600; transition:opacity var(--transition);" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">✨ View Friend Recommendations →</a>
+        </div>
+
+        <!-- Search + Filters -->
+        <div class="card fade-up delay-1" style="padding:20px; margin-bottom:28px;">
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <div style="flex:1; min-width:220px; position:relative;">
+              <span style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted);" id="search-icon"></span>
+              <input type="text" class="form-input" id="search-input" placeholder="Search by name, skill, or interest…" style="padding-left:42px;" />
+            </div>
+            <select class="form-input" id="branch-filter" style="max-width:180px;">
+              <option value="">All Departments</option>
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="EE">EE</option>
+              <option value="ME">Mechanical</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- User List -->
+        <div id="users-list" class="fade-up delay-2"></div>
+
+        <!-- Empty State -->
+        <div id="users-empty" class="empty-state" style="display:none;">
+          <div class="empty-icon">👥</div>
+          <p>No users match your search.</p>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+  <div id="toast-container"></div>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    document.getElementById('navbar-root').innerHTML = renderNavbar('users');
+    document.getElementById('footer-root').innerHTML = renderFooter();
+    document.getElementById('search-icon').innerHTML = ICONS.search;
+
+    const currentUser = JSON.parse(localStorage.getItem('ct_user') || '{}');
+    const mySkills = (DB.get('skills') || []).map(s => typeof s === 'string' ? s : s.name || '');
+
+    // ─── Render Users ────────────────────────────────────────
+    function renderUsers() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const branchFilter = document.getElementById('branch-filter').value;
+      const friends = DB.get('friends') || [];
+
+      let users = DB.get('mock_users') || [];
+
+      // Filter
+      if (branchFilter) users = users.filter(u => u.branch === branchFilter);
+      if (query) {
+        users = users.filter(u =>
+          u.name.toLowerCase().includes(query) ||
+          (u.skills || []).some(s => s.toLowerCase().includes(query)) ||
+          (u.interests || []).some(i => i.toLowerCase().includes(query)) ||
+          (u.bio || '').toLowerCase().includes(query)
+        );
+      }
+
+      const list = document.getElementById('users-list');
+      const empty = document.getElementById('users-empty');
+
+      if (users.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      list.innerHTML = users.map(u => {
+        // Compute skill match score
+        const score = computeMatchScore(mySkills, u.skills);
+        const scoreClass = score >= 70 ? 'match-high' : score >= 40 ? 'match-medium' : 'match-low';
+
+        // Skills tags with match highlighting
+        const skillTags = (u.skills || []).map(s => {
+          const isMatch = mySkills.map(x => x.toLowerCase()).includes(s.toLowerCase());
+          return `<span class="skill-tag" style="${isMatch ? 'background:var(--primary-dim);color:var(--primary);border-color:var(--primary);' : ''}">${s}</span>`;
+        }).join('');
+
+        // Interest tags
+        const interestTags = (u.interests || []).map(i =>
+          `<span class="skill-tag" style="background:rgba(245,166,35,0.12);color:var(--accent);border-color:rgba(245,166,35,0.3);">${i}</span>`
+        ).join('');
+
+        // Friend status
+        const friend = friends.find(f => f.user_id === u.id);
+        const friendStatus = friend ? friend.status : 'none';
+        const friendBtn = getFriendButton(u.id, u.name, friendStatus);
+
+        return `
+          <div class="card user-dir-card">
+            <div class="avatar avatar-md" style="background:var(--bg-glass);border:1px solid var(--border);color:var(--text);">${getInitials(u.name)}</div>
+            <div class="user-dir-info">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px;">
+                <span style="font-weight:700; font-size:0.95rem;">${u.name}</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">${u.course} · ${u.branch}</span>
+              </div>
+              <div style="font-size:0.82rem; color:var(--text-soft); margin-bottom:6px;">${u.bio || ''}</div>
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                <span style="display:flex; align-items:center; gap:4px; font-size:0.78rem; color:var(--accent);">${ICONS.star} ${u.trust_score}</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Trust Score</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                ${skillTags}${interestTags}
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:8px; flex-shrink:0;">
+              <div class="match-circle ${scoreClass}" title="Skill overlap with you">${score}%</div>
+              <span style="font-size:0.7rem; color:var(--text-muted);">Match</span>
+            </div>
+            <div class="user-dir-actions">
+              ${friendBtn}
+              <button class="btn-outline" onclick="viewProfile('${u.id}')">
+                ${ICONS.user} Profile
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ─── Friend Buttons ──────────────────────────────────────
+    function getFriendButton(userId, userName, status) {
+      switch (status) {
+        case 'accepted':
+          return `<button class="btn-outline btn-success-outline" disabled style="opacity:0.8;">
+            ${ICONS.check} Connected
+          </button>`;
+        case 'pending_sent':
+          return `<button class="btn-outline btn-danger-outline" onclick="cancelFriend('${userId}')">
+            ${ICONS.clock} Pending
+          </button>`;
+        case 'pending_received':
+          return `<button class="btn btn-primary btn-sm" onclick="acceptFriend('${userId}', '${userName}')">
+            ${ICONS.check} Accept
+          </button>`;
+        default:
+          return `<button class="btn btn-primary btn-sm" onclick="sendFriendRequest('${userId}', '${userName}')">
+            ${ICONS.userPlus} Connect
+          </button>`;
+      }
+    }
+
+    // ─── Friend Actions ──────────────────────────────────────
+    function sendFriendRequest(userId, userName) {
+      const friends = DB.get('friends') || [];
+      if (friends.find(f => f.user_id === userId)) return;
+      friends.push({ user_id: userId, status: 'pending_sent' });
+      DB.set('friends', friends);
+      showToast('Request sent!', `Connection request sent to ${userName}. 🤝`);
+      renderUsers();
+    }
+
+    function cancelFriend(userId) {
+      let friends = DB.get('friends') || [];
+      friends = friends.filter(f => f.user_id !== userId);
+      DB.set('friends', friends);
+      showToast('Request cancelled', 'Friend request has been withdrawn.');
+      renderUsers();
+    }
+
+    function acceptFriend(userId, userName) {
+      const friends = DB.get('friends') || [];
+      const friend = friends.find(f => f.user_id === userId);
+      if (friend) friend.status = 'accepted';
+      DB.set('friends', friends);
+      showToast('Connected! 🎉', `You and ${userName} are now connected.`);
+      renderUsers();
+    }
+
+    function viewProfile(userId) {
+      showToast('Profile', 'Profile view coming soon!');
+    }
+
+    // ─── Event Listeners ─────────────────────────────────────
+    document.getElementById('search-input').addEventListener('input', renderUsers);
+    document.getElementById('branch-filter').addEventListener('change', renderUsers);
+
+    // ─── Init ────────────────────────────────────────────────
+    renderUsers();
+  </script>
+</body>
+</html>

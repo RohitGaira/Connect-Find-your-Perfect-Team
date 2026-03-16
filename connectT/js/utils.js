@@ -27,16 +27,25 @@ const ICONS = {
   arrowLeft:`<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
   message:  `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
   logout:   `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  calendar: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  plus:     `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  mapPin:   `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  folder:   `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  userPlus: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>`,
+  x:        `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
 };
 
 // ─── Navbar Component ─────────────────────────────────────────
 function renderNavbar(activePage = '') {
   const links = [
-    { href: 'index.html',     label: 'Home',           key: 'home' },
-    { href: 'dashboard.html', label: 'Discover Teams', key: 'dashboard' },
-    { href: 'messages.html',  label: 'Messages',       key: 'messages' },
-    { href: 'profile.html',   label: 'Profile',        key: 'profile' },
-    { href: 'reviews.html',   label: 'Peer Reviews',   key: 'reviews' },
+    { href: 'index.html',          label: 'Home',           key: 'home' },
+    { href: 'dashboard.html',      label: 'Discover Teams', key: 'dashboard' },
+    { href: 'create-project.html', label: 'Projects',       key: 'projects' },
+    { href: 'events.html',         label: 'Events',         key: 'events' },
+    { href: 'users.html',          label: 'People',         key: 'users' },
+    { href: 'messages.html',       label: 'Messages',       key: 'messages' },
+    { href: 'profile.html',        label: 'Profile',        key: 'profile' },
+    { href: 'reviews.html',        label: 'Peer Reviews',   key: 'reviews' },
   ];
 
   const userString = localStorage.getItem('ct_user');
@@ -197,7 +206,7 @@ const DB = {
 
 // ─── Seed mock data once ──────────────────────────────────────
 function seedMockData() {
-  if (DB.get('seeded')) return;
+  if (DB.get('seeded_v2')) return;
 
   const TEAMS = [
     { id: 't1', name: 'CodeCraft', project: 'AI Study Assistant', max_members: 5, member_count: 3, skills_needed: ['React','Python','ML'], trust_score: 87 },
@@ -241,6 +250,35 @@ function seedMockData() {
     { id: 's4', name: 'UI/UX Design', level: 55 },
   ];
 
+  const MOCK_USERS = [
+    { id: 'u2', name: 'Arjun Mehta', email: 'arjun@uni.edu', branch: 'CSE', course: 'B.Tech', skills: ['React', 'Node.js', 'MongoDB'], interests: ['Full Stack Development'], trust_score: 85, bio: 'Full-stack dev, hackathon enthusiast' },
+    { id: 'u3', name: 'Priya Sharma', email: 'priya@uni.edu', branch: 'CSE', course: 'B.Tech', skills: ['Python', 'ML', 'TensorFlow'], interests: ['Machine Learning / AI'], trust_score: 90, bio: 'ML researcher, loves data' },
+    { id: 'u4', name: 'Riya Gupta', email: 'riya@uni.edu', branch: 'CSE', course: 'B.Tech', skills: ['Figma', 'UI/UX', 'React'], interests: ['UI/UX Design'], trust_score: 78, bio: 'UI/UX designer, pixel perfectionist' },
+    { id: 'u5', name: 'Karan Singh', email: 'karan@uni.edu', branch: 'IT', course: 'B.Tech', skills: ['Java', 'Spring Boot', 'PostgreSQL'], interests: ['Backend Development'], trust_score: 82, bio: 'Backend engineer, cloud native' },
+    { id: 'u6', name: 'Sneha Patel', email: 'sneha@uni.edu', branch: 'ECE', course: 'B.Tech', skills: ['Python', 'IoT', 'Arduino'], interests: ['Cybersecurity'], trust_score: 70, bio: 'IoT hacker, security enthusiast' },
+    { id: 'u7', name: 'Rahul Verma', email: 'rahul@uni.edu', branch: 'CSE', course: 'MCA', skills: ['TypeScript', 'React', 'GraphQL'], interests: ['Frontend Development'], trust_score: 88, bio: 'Frontend wizard, TypeScript evangelist' },
+    { id: 'u8', name: 'Ananya Das', email: 'ananya@uni.edu', branch: 'CSE', course: 'B.Tech', skills: ['Python', 'Django', 'PostgreSQL'], interests: ['Full Stack Development'], trust_score: 76, bio: 'Django lover, open-source contributor' },
+  ];
+
+  const MOCK_PROJECTS = [
+    { id: 'p1', title: 'AI Study Buddy', description: 'An AI-powered study assistant that generates flash cards, quizzes, and summaries from lecture notes. Uses NLP to understand content and create personalized study plans.', requiredSkills: ['Python', 'ML', 'React'], preferredInterests: ['Machine Learning / AI'], category: 'ai-ml', maxMembers: 4, status: 'recruiting', creator_id: 'self', members: ['self'], deadline: '2026-04-15', created_at: new Date(Date.now()-86400000*5).toISOString() },
+    { id: 'p2', title: 'Campus Marketplace', description: 'A peer-to-peer marketplace for university students to buy, sell, and trade textbooks, electronics, and other items within their campus.', requiredSkills: ['React', 'Node.js', 'MongoDB'], preferredInterests: ['Full Stack Development'], category: 'web-development', maxMembers: 5, status: 'in-progress', creator_id: 'u2', members: ['u2', 'u7'], deadline: '2026-05-01', created_at: new Date(Date.now()-86400000*12).toISOString() },
+    { id: 'p3', title: 'IoT Smart Attendance', description: 'Automated attendance system using IoT sensors and facial recognition. Integrates with university ERP systems.', requiredSkills: ['Python', 'IoT', 'Arduino'], preferredInterests: ['Cybersecurity'], category: 'research', maxMembers: 3, status: 'recruiting', creator_id: 'u6', members: ['u6'], deadline: null, created_at: new Date(Date.now()-86400000*3).toISOString() },
+  ];
+
+  const MOCK_EVENTS = [
+    { id: 'ev1', title: 'Hackathon Prep Workshop', date: new Date().toISOString().split('T')[0] + 'T14:00', description: 'Learn tips and tricks to ace your next hackathon. Bring your laptop!', location: 'Lab 301, CS Block', creator: 'Arjun Mehta', created_at: new Date(Date.now()-86400000*2).toISOString() },
+    { id: 'ev2', title: 'ML Paper Reading Group', date: new Date(Date.now()+86400000*2).toISOString().split('T')[0] + 'T16:00', description: 'Discussing the latest transformer architectures paper.', location: 'Library Seminar Hall', creator: 'Priya Sharma', created_at: new Date(Date.now()-86400000).toISOString() },
+    { id: 'ev3', title: 'UI/UX Design Sprint', date: new Date(Date.now()+86400000*5).toISOString().split('T')[0] + 'T10:00', description: 'A 4-hour design sprint to prototype a mobile app concept.', location: 'Innovation Hub', creator: 'Riya Gupta', created_at: new Date(Date.now()-86400000*4).toISOString() },
+    { id: 'ev4', title: 'Team Standup — CodeCraft', date: new Date().toISOString().split('T')[0] + 'T09:00', description: 'Daily standup for the AI Study Assistant project.', location: 'Online (Google Meet)', creator: 'You', created_at: new Date(Date.now()-86400000).toISOString() },
+  ];
+
+  const MOCK_FRIENDS = [
+    { user_id: 'u2', status: 'accepted' },
+    { user_id: 'u3', status: 'accepted' },
+    { user_id: 'u4', status: 'pending_sent' },
+  ];
+
   DB.set('teams', TEAMS);
   DB.set('conversations', CONVERSATIONS);
   DB.set('messages', MESSAGES);
@@ -248,7 +286,20 @@ function seedMockData() {
   DB.set('completed_reviews', []);
   DB.set('skills', SKILLS);
   DB.set('join_requests', []);
-  DB.set('seeded', true);
+  DB.set('mock_users', MOCK_USERS);
+  DB.set('projects', MOCK_PROJECTS);
+  DB.set('events', MOCK_EVENTS);
+  DB.set('friends', MOCK_FRIENDS);
+  DB.set('seeded_v2', true);
+}
+
+// ─── Skill Match Utility ──────────────────────────────────────
+function computeMatchScore(userSkills, requiredSkills) {
+  if (!requiredSkills || requiredSkills.length === 0) return 0;
+  const uSkills = (userSkills || []).map(s => (typeof s === 'string' ? s : s.name || '').toLowerCase());
+  const rSkills = requiredSkills.map(s => s.toLowerCase());
+  const matched = rSkills.filter(s => uSkills.includes(s)).length;
+  return Math.round((matched / rSkills.length) * 100);
 }
 
 // Auto-seed on every page load
